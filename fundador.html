@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExtraYa — Plan Fundador</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Suscríbete al Plan Fundador de ExtraYa: US$49 al mes los primeros 6 meses, luego US$79. Cancela cuando quieras.">
+<meta name="description" content="Suscríbete al Plan Fundador de ExtraYa: US$70 al mes con 15 extras, y 5 de regalo el primer mes. Cancela cuando quieras.">
 <meta name="theme-color" content="#C2410C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C2410C'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='white' text-anchor='middle'%3EEY%3C/text%3E%3C/svg%3E">
 <style>
@@ -25,7 +25,7 @@
   ul.inc { list-style: none; padding: 0; margin: 0 0 24px; }
   ul.inc li { position: relative; padding-left: 30px; margin: 0 0 12px; }
   ul.inc li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 12px; height: 7px; border-left: 2.5px solid var(--acc); border-bottom: 2.5px solid var(--acc); transform: rotate(-45deg); }
-  #paypal-button-container-P-8F135526FB1334622NMJ5I6A { margin: 8px 0 10px; min-height: 120px; }
+  #paypal-button-container-P-7CS69060PA8095925NMSJ2QY { margin: 8px 0 10px; min-height: 120px; }
   .small { font-size: 14px; color: var(--mut); margin: 10px 0; }
   .note { font-size: 14px; color: var(--mut); border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px; }
   .note p { margin: 0 0 10px; }
@@ -43,18 +43,18 @@
   <p class="brand"><a href="/">Extra<span>Ya</span></a></p>
 
   <h1>Plan Fundador</h1>
-  <p class="sub">Cada extra que te piden, por escrito y en inglés, listo para que tu GC lo firme.</p>
+  <p class="sub">Cada extra que te piden, por escrito y en inglés, listo para que tu GC lo apruebe.</p>
 
   <div class="price">
-    <div class="big">US$49 <small>al mes</small></div>
-    <p>Los primeros 6 meses. Después, US$79 al mes. Solo 20 lugares.</p>
+    <div class="big">US$70 <small>al mes</small></div>
+    <p>Incluye 15 extras por mes. El primer mes te regalamos 5 más. Cada extra adicional, US$4. Solo para los primeros 20 que entren.</p>
   </div>
 
   <ul class="inc">
     <li>Mandas un audio en español por WhatsApp y recibes el ticket de trabajo extra (T&amp;M) en inglés.</li>
-    <li>Tu GC lo firma desde un enlace, sin bajar apps ni crear cuenta.</li>
-    <li>Cada semana, tus extras firmados y pendientes, por obra y por GC.</li>
-    <li>Hasta 5 capataces.</li>
+    <li>Tu GC lo aprueba respondiendo «APPROVED», sin bajar apps ni crear cuenta.</li>
+    <li>Cada extra queda en un PDF con fecha y hora, listo para tu factura.</li>
+    <li>Una empresa, hasta 5 capataces.</li>
     <li>Cancelas cuando quieras, sin llamadas ni preguntas.</li>
   </ul>
 
@@ -65,14 +65,14 @@
     <a class="btn" id="wa-listo" href="https://wa.me/59892109740">Abrir WhatsApp</a>
   </div>
 
-  <div id="paypal-button-container-P-8F135526FB1334622NMJ5I6A"></div>
+  <div id="paypal-button-container-P-7CS69060PA8095925NMSJ2QY"></div>
   <p id="error">No se pudo cargar el pago. Recarga la página o escríbenos por <a href="https://wa.me/59892109740">WhatsApp</a>.</p>
   <p class="small">Pagas con tarjeta de débito o crédito, o con tu cuenta de PayPal. El cobro es mensual y automático.</p>
 
   <div class="note">
     <p><b>Cómo cancelar:</b> desde tu cuenta de PayPal (Configuración → Pagos → Pagos automáticos) o escribiéndonos por <a href="https://wa.me/59892109740">WhatsApp</a> o a <a href="mailto:hola@extraya.com">hola@extraya.com</a>. No se hace ningún cargo más después de cancelar.</p>
-    <p>ExtraYa te ayuda a dejar cada extra documentado y firmado. El pago de ese trabajo depende de tu acuerdo con el GC: el ticket lo facilita, pero no lo garantiza.</p>
-    <p>ExtraYa es un servicio prestado por Rodrigo López, Montevideo, Uruguay. ¿Dudas antes de suscribirte? <a href="https://wa.me/59892109740?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Plan%20Fundador">Escríbenos</a>.</p>
+    <p>ExtraYa te ayuda a dejar cada extra documentado y aprobado. El pago de ese trabajo depende de tu acuerdo con el GC: el ticket lo facilita, pero no lo garantiza.</p>
+    <p><a href="/privacidad">Política de privacidad</a>. ¿Dudas antes de suscribirte? <a href="https://wa.me/59892109740?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Plan%20Fundador">Escríbenos</a>.</p>
   </div>
 </main>
 
@@ -82,21 +82,21 @@
     paypal.Buttons({
       style: { shape: 'pill', color: 'gold', layout: 'vertical', label: 'subscribe' },
       createSubscription: function (data, actions) {
-        return actions.subscription.create({ plan_id: 'P-8F135526FB1334622NMJ5I6A' });
+        return actions.subscription.create({ plan_id: 'P-7CS69060PA8095925NMSJ2QY' });
       },
       onApprove: function (data) {
         var id = data.subscriptionID || '';
         document.getElementById('sub-id').textContent = id;
         document.getElementById('wa-listo').href = 'https://wa.me/59892109740?text=' +
           encodeURIComponent('Hola, me suscribí al Plan Fundador de ExtraYa. Mi número de suscripción es ' + id + '.');
-        document.getElementById('paypal-button-container-P-8F135526FB1334622NMJ5I6A').style.display = 'none';
+        document.getElementById('paypal-button-container-P-7CS69060PA8095925NMSJ2QY').style.display = 'none';
         document.getElementById('listo').style.display = 'block';
         document.getElementById('listo').scrollIntoView({ behavior: 'smooth' });
       },
       onError: function () {
         document.getElementById('error').style.display = 'block';
       }
-    }).render('#paypal-button-container-P-8F135526FB1334622NMJ5I6A');
+    }).render('#paypal-button-container-P-7CS69060PA8095925NMSJ2QY');
   }
 </script>
 </body>
