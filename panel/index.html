@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Panel · ExtraYa</title>
+<meta name="theme-color" content="#C2410C">
+<style>
+  :root { --ink:#14181f; --mut:#4b5563; --acc:#C2410C; --line:#e5e7eb; --bg:#ffffff; --soft:#fff7ed; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:#f3f4f6; line-height:1.45; font-size:15px; }
+  .page { max-width: 1100px; margin: 0 auto; background: var(--bg); padding: 24px 22px 40px; min-height: 100vh; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0; }
+  .brand span { color: var(--acc); }
+  .sub { color: var(--mut); margin: 0; font-size: 14px; }
+  button, select, input { font: inherit; }
+  button { background: var(--acc); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; }
+  button.sec { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  input, select { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; }
+  h2 { font-size: 19px; margin: 28px 0 10px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px; background:#fff; }
+  .card .n { font-size: 26px; font-weight: 700; }
+  .card .l { color: var(--mut); font-size: 13px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin: 6px 0 10px; }
+  .table { overflow-x:auto; }
+  table { border-collapse: collapse; width:100%; font-size:14px; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top; }
+  th { background: var(--soft); font-weight:600; white-space:nowrap; }
+  tr.row { cursor:pointer; }
+  tr.row:hover { background:#fafafa; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); white-space:nowrap; }
+  .tag.firmado, .tag.confirmado { color:var(--ok); border-color:#bbf7d0; background:#f0fdf4; }
+  .tag.faltan_datos, .tag.esperando_ok { color:var(--warn); border-color:#fde68a; background:#fffbeb; }
+  .tag.rechazado, .tag.anulado { color:var(--bad); border-color:#fecaca; background:#fef2f2; }
+  .muted { color: var(--mut); }
+  .box { border:1px solid var(--line); border-radius:10px; padding:14px; margin: 10px 0; }
+  .login { max-width: 380px; margin: 60px auto; }
+  .login input { width:100%; margin: 8px 0; }
+  #detalle { position: fixed; inset: 0; background: rgba(0,0,0,.35); display:none; }
+  #detalle .panel { position:absolute; right:0; top:0; bottom:0; width:min(640px, 100%); background:#fff; overflow-y:auto; padding:20px; }
+  #detalle h3 { margin: 18px 0 6px; font-size:16px; }
+  pre { white-space: pre-wrap; word-wrap: break-word; background:#f9fafb; border:1px solid var(--line); border-radius:8px; padding:10px; font-family: inherit; margin:0; }
+  .err { color: var(--bad); }
+  @media (max-width: 520px) { .page { padding: 18px 12px 30px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div>
+      <p class="brand">Extra<span>Ya</span> · Panel</p>
+      <p class="sub">Supervisión de audios, tickets y PDF. Solo lectura.</p>
+    </div>
+    <div id="cuenta" style="display:none">
+      <span id="quien" class="muted"></span>
+      <button class="sec" id="salir">Salir</button>
+    </div>
+  </header>
+
+  <section id="vistaLogin" class="login" style="display:none">
+    <div class="box">
+      <h2 style="margin-top:0">Entrar</h2>
+      <p class="muted">Escribí tu email y te llega un link para entrar. Solo los emails autorizados ven datos.</p>
+      <form id="formLogin">
+        <input type="email" id="email" required autocomplete="email" placeholder="tu@email.com">
+        <button type="submit">Mandarme el link</button>
+      </form>
+      <p id="msgLogin" class="muted"></p>
+    </div>
+  </section>
+
+  <section id="vistaSinAcceso" style="display:none">
+    <div class="box"><p>Esta cuenta no tiene acceso al panel.</p></div>
+  </section>
+
+  <section id="vistaPanel" style="display:none">
+    <div class="filters">
+      <label>Mes <select id="mes"></select></label>
+      <button class="sec" id="recargar">Actualizar</button>
+      <span id="actualizado" class="muted"></span>
+    </div>
+
+    <h2>Resumen del mes</h2>
+    <div class="cards" id="tarjetas"></div>
+
+    <h2>Tickets</h2>
+    <div class="filters">
+      <select id="fEstado"><option value="">Todos los estados</option></select>
+      <select id="fCliente"><option value="">Todos los clientes</option></select>
+      <input id="fTexto" placeholder="Buscar número, obra, texto">
+    </div>
+    <div class="table"><table>
+      <thead><tr><th>Número</th><th>Recibido</th><th>Cliente</th><th>Obra</th><th>Estado</th><th>Horas</th><th>Falta</th></tr></thead>
+      <tbody id="listaTickets"></tbody>
+    </table></div>
+    <p id="sinTickets" class="muted" style="display:none">No hay tickets con estos filtros.</p>
+
+    <h2>Costos por mes</h2>
+    <div class="table"><table>
+      <thead><tr><th>Mes</th><th>Audios</th><th>Transcripción</th><th>Armado</th><th>Otros</th><th>Total variable</th><th>Por audio</th></tr></thead>
+      <tbody id="listaCostos"></tbody>
+    </table></div>
+    <p class="muted" id="fijos"></p>
+
+    <h2>Errores de WhatsApp</h2>
+    <div class="table"><table>
+      <thead><tr><th>Cuándo</th><th>De</th><th>Tipo</th><th>Error</th></tr></thead>
+      <tbody id="listaErrores"></tbody>
+    </table></div>
+    <p id="sinErrores" class="muted" style="display:none">Sin errores.</p>
+  </section>
+</main>
+
+<div id="detalle"><div class="panel" id="detallePanel"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  const URL_SB = 'https://cjmlbjywwzfczgbhyfat.supabase.co';
+  const CLAVE_PUBLICA = 'sb_publishable_WnzjfnMQZPcwS5m8X2xs-g_Zade9LcG';
+  const VUELTA = 'https://extraya.com/panel/';
+  const ZONA = 'America/Montevideo';
+  const sb = supabase.createClient(URL_SB, CLAVE_PUBLICA, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true } });
+
+  const ESTADOS = { recibido: 'Recibido', faltan_datos: 'Faltan datos', esperando_ok: 'Esperando OK', confirmado: 'Confirmado', enviado_a_firma: 'Enviado a firma', firmado: 'Firmado', rechazado: 'Rechazado', anulado: 'Anulado' };
+  const $ = (id) => document.getElementById(id);
+  let datos = { tickets: [], clientes: {}, costos: [], fijos: [], errores: [] };
+
+  function el(tag, props, ...hijos) {
+    const e = document.createElement(tag);
+    if (props) for (const k in props) { if (k === 'class') e.className = props[k]; else if (k === 'text') e.textContent = props[k]; else e.setAttribute(k, props[k]); }
+    for (const h of hijos) if (h != null) e.append(h instanceof Node ? h : document.createTextNode(String(h)));
+    return e;
+  }
+  const fecha = (s) => s ? new Date(s).toLocaleString('es-UY', { timeZone: ZONA, day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  const mesDe = (s) => { const d = new Date(new Date(s).toLocaleString('en-US', { timeZone: ZONA })); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const usd = (n) => 'US$ ' + (Number(n) || 0).toFixed(n < 1 ? 3 : 2);
+  const num = (n) => (Number(n) || 0).toLocaleString('es-UY', { maximumFractionDigits: 1 });
+
+  function mostrar(vista) { for (const v of ['vistaLogin', 'vistaSinAcceso', 'vistaPanel']) $(v).style.display = v === vista ? '' : 'none'; }
+
+  $('formLogin').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('msgLogin').textContent = 'Mandando...';
+    const { error } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: VUELTA } });
+    $('msgLogin').textContent = error ? 'No se pudo mandar: ' + error.message : 'Listo. Revisá tu email y abrí el link desde este mismo aparato o desde otro.';
+  });
+  $('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(VUELTA); });
+  $('recargar').addEventListener('click', cargar);
+  $('mes').addEventListener('change', pintar);
+  for (const f of ['fEstado', 'fCliente']) $(f).addEventListener('change', pintarTickets);
+  $('fTexto').addEventListener('input', pintarTickets);
+  $('detalle').addEventListener('click', (ev) => { if (ev.target.id === 'detalle') cerrar(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrar(); });
+
+  async function cargar() {
+    $('actualizado').textContent = 'Cargando...';
+    const [t, c, co, fi, wa] = await Promise.all([
+      sb.from('tickets').select('id,numero,cliente_id,estado,audio_path,audio_recibido_en,transcripcion,obra,gc_empresa,pedido_por_nombre,pedido_por_cargo,fecha_pedido,fecha_realizado,descripcion_es,oficio,personas,horas_por_persona,horas_total,materiales,faltan,resumen_es,ticket_en,notas_revision,pdf_path,pdf_firmado_path,confirmado_en,creado_en,actualizado_en').order('creado_en', { ascending: false }).limit(2000),
+      sb.from('clientes').select('id,empresa,contacto,telefono'),
+      sb.from('costos').select('creado_en,ticket_id,tickets_numeros,concepto,costo_usd,estimado').order('creado_en', { ascending: false }).limit(5000),
+      sb.from('costos_fijos').select('concepto,proveedor,monto_usd_mes,desde,hasta'),
+      sb.from('wa_mensajes').select('id,de,tipo,recibido_en,error').not('error', 'is', null).order('recibido_en', { ascending: false }).limit(30)
+    ]);
+    const err = [t, c, co, fi, wa].find(r => r.error);
+    if (err) { $('actualizado').textContent = 'Error al leer: ' + err.error.message; return; }
+    datos.tickets = t.data; datos.costos = co.data; datos.fijos = fi.data; datos.errores = wa.data;
+    datos.clientes = Object.fromEntries(c.data.map(x => [x.id, x]));
+    if (!t.data.length && !c.data.length) { mostrar('vistaSinAcceso'); return; }
+    mostrar('vistaPanel');
+    armarMeses(); armarFiltros(); pintar();
+    $('actualizado').textContent = 'Actualizado ' + fecha(new Date().toISOString());
+  }
+
+  function armarMeses() {
+    const actual = $('mes').value;
+    const meses = new Set([mesDe(new Date().toISOString())]);
+    datos.tickets.forEach(x => meses.add(mesDe(x.creado_en)));
+    datos.costos.forEach(x => meses.add(mesDe(x.creado_en)));
+    const lista = [...meses].sort().reverse();
+    $('mes').replaceChildren(el('option', { value: '' , text: 'Todo' }), ...lista.map(m => el('option', { value: m, text: m })));
+    $('mes').value = actual && (actual === '' || lista.includes(actual)) ? actual : lista[0];
+  }
+  function armarFiltros() {
+    const e = $('fEstado').value, c = $('fCliente').value;
+    $('fEstado').replaceChildren(el('option', { value: '', text: 'Todos los estados' }), ...Object.entries(ESTADOS).map(([k, v]) => el('option', { value: k, text: v })));
+    $('fCliente').replaceChildren(el('option', { value: '', text: 'Todos los clientes' }), ...Object.values(datos.clientes).map(x => el('option', { value: x.id, text: x.empresa || x.contacto || x.telefono })));
+    $('fEstado').value = e; $('fCliente').value = c;
+  }
+  const enMes = (s) => !$('mes').value || mesDe(s) === $('mes').value;
+
+  function pintar() { pintarTarjetas(); pintarTickets(); pintarCostos(); pintarErrores(); }
+
+  function pintarTarjetas() {
+    const tk = datos.tickets.filter(x => enMes(x.creado_en));
+    const audios = new Set(tk.map(x => x.audio_path).filter(Boolean)).size;
+    const cuenta = (...es) => tk.filter(x => es.includes(x.estado)).length;
+    const horas = tk.filter(x => ['confirmado', 'enviado_a_firma', 'firmado'].includes(x.estado)).reduce((a, x) => a + (Number(x.horas_total) || 0), 0);
+    const costo = datos.costos.filter(x => enMes(x.creado_en)).reduce((a, x) => a + Number(x.costo_usd || 0), 0);
+    const clientesActivos = new Set(tk.map(x => x.cliente_id)).size;
+    const tarjetas = [
+      ['Audios recibidos', audios], ['Tickets', tk.length], ['Faltan datos', cuenta('faltan_datos', 'recibido')],
+      ['Esperando OK', cuenta('esperando_ok')], ['Confirmados', cuenta('confirmado', 'enviado_a_firma')], ['Firmados', cuenta('firmado')],
+      ['Rechazados o anulados', cuenta('rechazado', 'anulado')], ['Horas confirmadas', num(horas)], ['Clientes activos', clientesActivos],
+      ['Costo variable', usd(costo)]
+    ];
+    $('tarjetas').replaceChildren(...tarjetas.map(([l, n]) => el('div', { class: 'card' }, el('div', { class: 'n', text: String(n) }), el('div', { class: 'l', text: l }))));
+  }
+
+  function pintarTickets() {
+    const e = $('fEstado').value, c = $('fCliente').value, q = $('fTexto').value.trim().toLowerCase();
+    const lista = datos.tickets.filter(x => enMes(x.creado_en) && (!e || x.estado === e) && (!c || x.cliente_id === c) &&
+      (!q || [x.numero, x.obra, x.gc_empresa, x.resumen_es, x.transcripcion, x.descripcion_es].join(' ').toLowerCase().includes(q)));
+    $('sinTickets').style.display = lista.length ? 'none' : '';
+    $('listaTickets').replaceChildren(...lista.map(x => {
+      const cl = datos.clientes[x.cliente_id] || {};
+      const tr = el('tr', { class: 'row' },
+        el('td', null, el('strong', { text: x.numero || '(sin número)' })),
+        el('td', { text: fecha(x.audio_recibido_en || x.creado_en) }),
+        el('td', { text: cl.empresa || cl.contacto || '' }),
+        el('td', { text: x.obra || '' }),
+        el('td', null, el('span', { class: 'tag ' + x.estado, text: ESTADOS[x.estado] || x.estado })),
+        el('td', { text: x.horas_total != null ? num(x.horas_total) : '' }),
+        el('td', { text: (x.faltan || []).join(', ') }));
+      tr.addEventListener('click', () => abrir(x));
+      return tr;
+    }));
+  }
+
+  function pintarCostos() {
+    const porMes = {};
+    for (const x of datos.costos) {
+      const m = mesDe(x.creado_en); const r = porMes[m] ||= { transcripcion: 0, armado: 0, otros: 0, audios: 0 };
+      const v = Number(x.costo_usd || 0);
+      if (x.concepto === 'transcripcion') { r.transcripcion += v; r.audios++; } else if (x.concepto === 'armado') r.armado += v; else r.otros += v;
+    }
+    $('listaCostos').replaceChildren(...Object.keys(porMes).sort().reverse().map(m => {
+      const r = porMes[m], tot = r.transcripcion + r.armado + r.otros;
+      return el('tr', null, el('td', { text: m }), el('td', { text: String(r.audios) }), el('td', { text: usd(r.transcripcion) }), el('td', { text: usd(r.armado) }), el('td', { text: usd(r.otros) }), el('td', null, el('strong', { text: usd(tot) })), el('td', { text: r.audios ? usd(tot / r.audios) : '' }));
+    }));
+    const conMonto = datos.fijos.filter(f => f.monto_usd_mes != null && !f.hasta);
+    const sinMonto = datos.fijos.filter(f => f.monto_usd_mes == null).map(f => f.concepto);
+    $('fijos').textContent = 'Costos fijos por mes cargados: ' + usd(conMonto.reduce((a, f) => a + Number(f.monto_usd_mes), 0)) + (sinMonto.length ? '. Sin monto todavía: ' + sinMonto.join(', ') + '.' : '.');
+  }
+
+  function pintarErrores() {
+    $('sinErrores').style.display = datos.errores.length ? 'none' : '';
+    $('listaErrores').replaceChildren(...datos.errores.map(x => el('tr', null, el('td', { text: fecha(x.recibido_en) }), el('td', { text: x.de || '' }), el('td', { text: x.tipo || '' }), el('td', { class: 'err', text: x.error || '' }))));
+  }
+
+  function cerrar() { $('detalle').style.display = 'none'; $('detallePanel').replaceChildren(); }
+
+  async function enlace(bucket, path) {
+    const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, 600);
+    return error ? null : data.signedUrl;
+  }
+
+  async function abrir(x) {
+    const cl = datos.clientes[x.cliente_id] || {};
+    const p = $('detallePanel');
+    const bloque = (titulo, texto) => texto ? [el('h3', { text: titulo }), el('pre', { text: texto })] : [];
+    const mats = Array.isArray(x.materiales) && x.materiales.length ? x.materiales.map(m => typeof m === 'string' ? m : [m.cantidad, m.unidad_es || m.unidad, m.item_es || m.descripcion || m.item, m.item_en ? '(' + m.item_en + ')' : null].filter(v => v != null && v !== '').join(' ')).join('\n') : '';
+    const costos = datos.costos.filter(c => c.ticket_id === x.id || (c.tickets_numeros || []).includes(x.numero));
+    p.replaceChildren(
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' },
+        el('h2', { style: 'margin:0', text: x.numero || 'Ticket' }), el('button', { class: 'sec', id: 'cerrarDetalle' }, 'Cerrar')),
+      el('p', null, el('span', { class: 'tag ' + x.estado, text: ESTADOS[x.estado] || x.estado }), ' ', el('span', { class: 'muted', text: (cl.empresa || '') + (cl.contacto ? ' · ' + cl.contacto : '') })),
+      el('p', { class: 'muted', text: 'Recibido ' + fecha(x.audio_recibido_en || x.creado_en) + (x.confirmado_en ? ' · Confirmado ' + fecha(x.confirmado_en) : '') }),
+      el('div', { id: 'archivos' }, el('span', { class: 'muted', text: 'Buscando audio y PDF...' })),
+      ...bloque('Resumen (lo que vio el cliente)', x.resumen_es),
+      ...bloque('Ticket en inglés', x.ticket_en),
+      ...bloque('Datos', [
+        x.obra && 'Obra: ' + x.obra, x.gc_empresa && 'Contratista: ' + x.gc_empresa,
+        x.pedido_por_nombre && 'Pedido por: ' + x.pedido_por_nombre + (x.pedido_por_cargo ? ' (' + x.pedido_por_cargo + ')' : ''),
+        x.fecha_pedido && 'Fecha pedido: ' + x.fecha_pedido, x.fecha_realizado && 'Fecha hecho: ' + x.fecha_realizado,
+        x.oficio && 'Oficio: ' + x.oficio, x.personas && 'Personas: ' + x.personas, x.horas_por_persona && 'Horas por persona: ' + x.horas_por_persona,
+        x.horas_total != null && 'Horas total: ' + x.horas_total, (x.faltan || []).length && 'Falta: ' + x.faltan.join(', ')
+      ].filter(Boolean).join('\n')),
+      ...bloque('Materiales', mats),
+      ...bloque('Transcripción del audio', x.transcripcion),
+      ...bloque('Notas de revisión', x.notas_revision),
+      ...bloque('Costo de este ticket', costos.map(c => c.concepto + ': ' + usd(c.costo_usd) + (c.estimado ? ' (estimado)' : '')).join('\n')),
+      el('div', { id: 'firmas' })
+    );
+    $('cerrarDetalle').addEventListener('click', cerrar);
+    $('detalle').style.display = 'block';
+
+    const arch = [];
+    if (x.audio_path) { const u = await enlace('audios', x.audio_path); if (u) arch.push(el('h3', { text: 'Audio' }), el('audio', { controls: '', preload: 'none', src: u, style: 'width:100%' })); }
+    const pdfs = [];
+    for (const [nombre, path] of [['PDF', x.pdf_path], ['PDF firmado', x.pdf_firmado_path]]) if (path) { const u = await enlace('pdfs', path); if (u) pdfs.push(el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: nombre })); }
+    if (pdfs.length) arch.push(el('h3', { text: 'PDF' }), el('p', null, ...pdfs.flatMap((a, i) => i ? [' · ', a] : [a])));
+    const fo = await sb.from('fotos').select('path,recibida_en').eq('ticket_id', x.id);
+    if (fo.data && fo.data.length) {
+      const imgs = [];
+      for (const f of fo.data) { const u = await enlace('fotos', f.path); if (u) imgs.push(el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('img', { src: u, alt: 'Foto', style: 'max-width:150px;max-height:150px;margin:4px;border-radius:6px' }))); }
+      if (imgs.length) arch.push(el('h3', { text: 'Fotos' }), el('div', null, ...imgs));
+    }
+    if (!arch.length) arch.push(el('p', { class: 'muted', text: 'Sin audio ni PDF guardados.' }));
+    arch.push(el('p', { class: 'muted', text: 'Los links vencen en 10 minutos.' }));
+    if ($('archivos')) $('archivos').replaceChildren(...arch);
+
+    const ev = await sb.from('eventos_firma').select('tipo,firmante_nombre,firmante_email,ocurrido_en,proveedor').eq('ticket_id', x.id).order('ocurrido_en');
+    if (ev.data && ev.data.length && $('firmas')) $('firmas').replaceChildren(el('h3', { text: 'Firma' }), el('pre', { text: ev.data.map(e => fecha(e.ocurrido_en) + ' · ' + e.tipo + (e.firmante_nombre ? ' · ' + e.firmante_nombre : '') + ' (' + e.proveedor + ')').join('\n') }));
+  }
+
+  async function arrancar(session) {
+    if (!session) {
+      $('cuenta').style.display = 'none'; mostrar('vistaLogin');
+      const h = new URLSearchParams(location.hash.slice(1));
+      if (h.get('error_description')) { $('msgLogin').textContent = 'El link no sirvió (' + h.get('error_description') + '). Pedí otro.'; history.replaceState(null, '', location.pathname); }
+      return;
+    }
+    $('cuenta').style.display = ''; $('quien').textContent = session.user.email + ' ';
+    if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname);
+    await cargar();
+  }
+  sb.auth.onAuthStateChange((evento, session) => { if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT' || evento === 'INITIAL_SESSION') arrancar(session); });
+})();
+</script>
+</body>
+</html>
