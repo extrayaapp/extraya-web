@@ -36,6 +36,14 @@
   .btn { display: inline-block; background: var(--acc); color: #fff; text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 10px; font-size: 17px; }
   .btn:hover, .btn:focus { background: var(--acc-dark); }
   #error { display: none; color: #b91c1c; font-size: 15px; margin: 8px 0; }
+  form#datos { margin: 0 0 14px; }
+  form#datos h2 { font-size: 20px; margin: 0 0 4px; }
+  form#datos p.small { margin: 0 0 14px; }
+  form#datos label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 4px; }
+  form#datos input { width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 0 0 14px; font-family: inherit; }
+  form#datos input:focus { outline: 2px solid var(--acc); border-color: var(--acc); }
+  form#datos .ayuda { font-size: 13px; color: var(--mut); margin: -10px 0 14px; }
+  #falta { display: none; color: #b91c1c; font-size: 15px; margin: 0 0 10px; }
 </style>
 </head>
 <body>
@@ -60,10 +68,24 @@
 
   <div id="listo" role="status">
     <h2>¡Listo, ya eres fundador!</h2>
-    <p>Tu suscripción quedó activa. Tu número de suscripción es <b id="sub-id"></b>.</p>
-    <p>Escríbenos por WhatsApp y empezamos con tu próximo extra.</p>
-    <a class="btn" id="wa-listo" href="https://wa.me/18329253455">Abrir WhatsApp</a>
+    <p>Tu suscripción quedó activa y tu WhatsApp <b id="tel-listo"></b> ya está dado de alta.</p>
+    <p>Mándanos un «Hola» desde ese WhatsApp y te explicamos cómo mandar tu primer extra.</p>
+    <a class="btn" id="wa-listo" href="https://wa.me/18329253455?text=Hola">Abrir WhatsApp</a>
+    <p class="small">Tu número de suscripción es <b id="sub-id"></b>.</p>
   </div>
+
+  <form id="datos" novalidate onsubmit="return false">
+    <h2>Tus datos</h2>
+    <p class="small">Con esto te damos de alta solo al pagar. El WhatsApp es el número desde el que vas a mandar los audios.</p>
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" name="nombre" autocomplete="name" maxlength="120" required>
+    <label for="empresa">Nombre de tu empresa</label>
+    <input id="empresa" name="empresa" autocomplete="organization" maxlength="160" required>
+    <p class="ayuda">Así sale arriba en cada ticket.</p>
+    <label for="whatsapp">Tu WhatsApp, con código de país</label>
+    <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 713 555 0123" maxlength="25" required>
+    <p id="falta" role="alert">Completa tu nombre, tu empresa y tu WhatsApp para seguir.</p>
+  </form>
 
   <div id="paypal-button-container-P-7CS69060PA8095925NMSJ2QY"></div>
   <p id="error">No se pudo cargar el pago. Recarga la página o escríbenos por <a href="https://wa.me/18329253455">WhatsApp</a>.</p>
@@ -78,17 +100,39 @@
 
 <script src="https://www.paypal.com/sdk/js?client-id=BAAV2XLw7lPP1UoL19tSViPHV1XAYFaaxB0j9OsuVL1zIG-rmj5rEAP6uHGUV2iF3BD4jwF8ptIxgkQqcw&vault=true&intent=subscription&locale=es_US" data-sdk-integration-source="button-factory" onerror="document.getElementById('error').style.display='block'"></script>
 <script>
+  var ALTA = 'https://cjmlbjywwzfczgbhyfat.supabase.co/functions/v1/alta';
+  function val(id) { return document.getElementById(id).value.replace(/\s+/g, ' ').trim(); }
+  // "+1 (713) 555-0123" -> "17135550123"; 10 dígitos sin código se toman como EE.UU.
+  function telefono() {
+    var t = val('whatsapp'), d = t.replace(/\D/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (t.charAt(0) !== '+' && t.indexOf('00') !== 0 && d.length === 10) d = '1' + d;
+    return d.length >= 10 && d.length <= 15 ? d : '';
+  }
+  function datosOk() { return val('nombre').length >= 2 && val('empresa').length >= 2 && !!telefono(); }
   if (window.paypal) {
     paypal.Buttons({
       style: { shape: 'pill', color: 'gold', layout: 'vertical', label: 'subscribe' },
+      onClick: function (data, actions) {
+        if (datosOk()) { document.getElementById('falta').style.display = 'none'; return actions.resolve(); }
+        document.getElementById('falta').style.display = 'block';
+        document.getElementById('datos').scrollIntoView({ behavior: 'smooth' });
+        return actions.reject();
+      },
       createSubscription: function (data, actions) {
-        return actions.subscription.create({ plan_id: 'P-7CS69060PA8095925NMSJ2QY' });
+        // El WhatsApp viaja dentro de la suscripción, así el alta funciona aunque se cierre esta página.
+        return actions.subscription.create({ plan_id: 'P-7CS69060PA8095925NMSJ2QY', custom_id: telefono() });
       },
       onApprove: function (data) {
         var id = data.subscriptionID || '';
+        var tel = telefono();
         document.getElementById('sub-id').textContent = id;
-        document.getElementById('wa-listo').href = 'https://wa.me/18329253455?text=' +
-          encodeURIComponent('Hola, me suscribí al Plan Fundador de ExtraYa. Mi número de suscripción es ' + id + '.');
+        document.getElementById('tel-listo').textContent = '+' + tel;
+        fetch(ALTA, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accion: 'alta', subscription_id: id, nombre: val('nombre'), empresa: val('empresa'), whatsapp: '+' + tel })
+        }).catch(function () {});
+        document.getElementById('datos').style.display = 'none';
         document.getElementById('paypal-button-container-P-7CS69060PA8095925NMSJ2QY').style.display = 'none';
         document.getElementById('listo').style.display = 'block';
         document.getElementById('listo').scrollIntoView({ behavior: 'smooth' });
