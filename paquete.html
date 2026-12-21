@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExtraYa — Paquete de extras</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#C2410C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C2410C'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='white' text-anchor='middle'%3EEY%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --ink:#14181f; --mut:#4b5563; --acc:#C2410C; --acc-dark:#9a3412; --line:#e5e7eb; --bg:#ffffff; --soft:#fff7ed; --ok:#15803d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:#f3f4f6; line-height:1.55; font-size:17px; }
+  .page { max-width: 560px; margin: 0 auto; background: var(--bg); padding: 36px 24px 32px; min-height: 100vh; }
+  .brand { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 28px; }
+  .brand a { color: inherit; text-decoration: none; }
+  .brand span { color: var(--acc); }
+  h1 { font-size: 34px; line-height: 1.12; margin: 0 0 8px; letter-spacing: -0.6px; }
+  .sub { color: var(--mut); margin: 0 0 22px; }
+  .price { background: var(--soft); border: 1px solid #fed7aa; border-radius: 12px; padding: 20px; margin-bottom: 22px; }
+  .price .big { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+  .price .big small { font-size: 17px; font-weight: 600; color: var(--mut); }
+  .price p { margin: 4px 0 0; color: var(--mut); font-size: 15px; }
+  ul.inc { list-style: none; padding: 0; margin: 0 0 24px; }
+  ul.inc li { position: relative; padding-left: 30px; margin: 0 0 12px; }
+  ul.inc li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 12px; height: 7px; border-left: 2.5px solid var(--acc); border-bottom: 2.5px solid var(--acc); transform: rotate(-45deg); }
+  #paypal-button-container-P-7CS69060PA8095925NMSJ2QY { margin: 8px 0 10px; min-height: 120px; }
+  .small { font-size: 14px; color: var(--mut); margin: 10px 0; }
+  .note { font-size: 14px; color: var(--mut); border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px; }
+  .note p { margin: 0 0 10px; }
+  .note a, .small a, #error a { color: var(--acc); }
+  #listo { display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 8px 0 16px; }
+  #listo h2 { margin: 0 0 8px; font-size: 22px; color: var(--ok); }
+  #listo p { margin: 0 0 12px; }
+  .btn { display: inline-block; background: var(--acc); color: #fff; text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 10px; font-size: 17px; }
+  .btn:hover, .btn:focus { background: var(--acc-dark); }
+  #error { display: none; color: #b91c1c; font-size: 15px; margin: 8px 0; }
+  form#datos { margin: 0 0 14px; }
+  form#datos h2 { font-size: 20px; margin: 0 0 4px; }
+  form#datos p.small { margin: 0 0 14px; }
+  form#datos label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 4px; }
+  form#datos input { width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 0 0 14px; font-family: inherit; }
+  form#datos input:focus { outline: 2px solid var(--acc); border-color: var(--acc); }
+  form#datos .ayuda { font-size: 13px; color: var(--mut); margin: -10px 0 14px; }
+  #falta { display: none; color: #b91c1c; font-size: 15px; margin: 0 0 10px; }
+  #lugares { font-weight: 700; color: var(--acc-dark); }
+  #lugares:empty { display: none; }
+  form#espera { display: none; margin: 0 0 14px; }
+  form#espera h2 { font-size: 20px; margin: 0 0 4px; }
+  form#espera label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 4px; }
+  form#espera input { width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 0 0 14px; font-family: inherit; }
+  form#espera button { border: 0; cursor: pointer; font-family: inherit; }
+  #e-falta { display: none; color: #b91c1c; font-size: 15px; margin: 0 0 10px; }
+  #e-listo { display: none; color: var(--ok); font-weight: 600; margin: 12px 0 0; }
+  .caja h1 { font-size: 28px; }
+  .caja { margin: 0 0 22px; }
+  #p-ok h1 { color: var(--ok); }
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="brand"><a href="/">Extra<span>Ya</span></a></p>
+  <div id="p-ok" class="caja" hidden>
+    <h1>¡Listo, pago recibido!</h1>
+    <p>Sumaste 5 tickets extra. Vuelve a WhatsApp: si tenías un ticket esperando, responde <b>OK</b> y lo confirmo.</p>
+  </div>
+  <div id="p-cancelado" class="caja" hidden>
+    <h1>No se hizo ningún cobro</h1>
+    <p>Cancelaste el pago. Si quieres comprar el paquete, vuelve a WhatsApp y responde <b>OK</b> en tu ticket: te mando el link otra vez.</p>
+  </div>
+  <div id="p-error" class="caja" hidden>
+    <h1>No pudimos confirmar el pago</h1>
+    <p>Si PayPal te cobró, escríbenos a <a href="mailto:hola@extraya.com">hola@extraya.com</a> o por <a href="https://wa.me/18329253455">WhatsApp</a> y lo resolvemos. Si no te cobró, puedes volver a intentarlo respondiendo <b>OK</b> en WhatsApp.</p>
+  </div>
+  <a class="btn" href="https://wa.me/18329253455">Volver a WhatsApp</a>
+  <p class="small">Paquete de 5 extras por US$20, pago único. Los extras del paquete no vencen mientras tu plan siga activo; si cancelas la suscripción, los que no usaste se pierden.</p>
+</main>
+<script>
+  var e = new URLSearchParams(location.search).get('estado');
+  document.getElementById("p-" + (e === "ok" || e === "cancelado" ? e : "error")).hidden = false;
+</script>
+</body>
+</html>

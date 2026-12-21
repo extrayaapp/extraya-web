@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ExtraYa — Plan Fundador</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Suscríbete al Plan Fundador de ExtraYa: US$70 al mes con 15 extras, y 5 de regalo el primer mes. Cancela cuando quieras.">
+<meta name="description" content="Suscríbete al Plan Fundador de ExtraYa: US$70 al mes con 15 extras, y 5 de regalo el primer mes. Extras adicionales en paquetes de 5 por US$20. Cancela cuando quieras.">
 <meta name="theme-color" content="#C2410C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C2410C'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='white' text-anchor='middle'%3EEY%3C/text%3E%3C/svg%3E">
 <style>
@@ -44,6 +44,15 @@
   form#datos input:focus { outline: 2px solid var(--acc); border-color: var(--acc); }
   form#datos .ayuda { font-size: 13px; color: var(--mut); margin: -10px 0 14px; }
   #falta { display: none; color: #b91c1c; font-size: 15px; margin: 0 0 10px; }
+  #lugares { font-weight: 700; color: var(--acc-dark); }
+  #lugares:empty { display: none; }
+  form#espera { display: none; margin: 0 0 14px; }
+  form#espera h2 { font-size: 20px; margin: 0 0 4px; }
+  form#espera label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 4px; }
+  form#espera input { width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 0 0 14px; font-family: inherit; }
+  form#espera button { border: 0; cursor: pointer; font-family: inherit; }
+  #e-falta { display: none; color: #b91c1c; font-size: 15px; margin: 0 0 10px; }
+  #e-listo { display: none; color: var(--ok); font-weight: 600; margin: 12px 0 0; }
 </style>
 </head>
 <body>
@@ -55,15 +64,16 @@
 
   <div class="price">
     <div class="big">US$70 <small>al mes</small></div>
-    <p>Incluye 15 extras por mes. El primer mes te regalamos 5 más. Cada extra adicional, US$4. Solo para los primeros 20 que entren.</p>
+    <p>Incluye 15 extras por mes. El primer mes te regalamos 5 más. Si necesitas más, paquetes de 5 extras por US$20, con pago único. Solo para los primeros 20 que entren.</p>
+    <p id="lugares" aria-live="polite"></p>
   </div>
 
   <ul class="inc">
     <li>Mandas un audio en español por WhatsApp y recibes el ticket de trabajo extra (T&amp;M) en inglés.</li>
     <li>Tu GC lo aprueba respondiendo «APPROVED», sin bajar apps ni crear cuenta.</li>
     <li>Cada extra queda en un PDF con fecha y hora, listo para tu factura.</li>
-    <li>Una empresa, hasta 5 capataces.</li>
-    <li>Cancelas cuando quieras, sin llamadas ni preguntas.</li>
+    <li>Una empresa, hasta 5 capataces, cada uno con su WhatsApp.</li>
+    <li>Cancelas cuando quieras, sin llamadas ni preguntas. Al cancelar, los extras que no usaste se pierden.</li>
   </ul>
 
   <div id="listo" role="status">
@@ -87,12 +97,28 @@
     <p id="falta" role="alert">Completa tu nombre, tu empresa y tu WhatsApp para seguir.</p>
   </form>
 
+  <form id="espera" novalidate onsubmit="return anotar()">
+    <h2>Ya no quedan lugares de fundador</h2>
+    <p class="small">Déjanos tus datos y te avisamos por WhatsApp apenas se abra un lugar.</p>
+    <label for="e-nombre">Tu nombre</label>
+    <input id="e-nombre" autocomplete="name" maxlength="120" required>
+    <label for="e-empresa">Nombre de tu empresa</label>
+    <input id="e-empresa" autocomplete="organization" maxlength="160" required>
+    <label for="e-whatsapp">Tu WhatsApp, con código de país</label>
+    <input id="e-whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 713 555 0123" maxlength="25" required>
+    <label for="e-email">Tu email (opcional)</label>
+    <input id="e-email" type="email" autocomplete="email" maxlength="160">
+    <p id="e-falta" role="alert">Completa tu nombre, tu empresa y tu WhatsApp.</p>
+    <button class="btn" type="submit" id="e-boton">Anotarme en la lista de espera</button>
+    <p id="e-listo" role="status">Listo, quedaste anotado. Te avisamos por WhatsApp apenas se abra un lugar.</p>
+  </form>
+
   <div id="paypal-button-container-P-7CS69060PA8095925NMSJ2QY"></div>
   <p id="error">No se pudo cargar el pago. Recarga la página o escríbenos por <a href="https://wa.me/18329253455">WhatsApp</a>.</p>
   <p class="small">Pagas con tarjeta de débito o crédito, o con tu cuenta de PayPal. El cobro es mensual y automático.</p>
 
   <div class="note">
-    <p><b>Cómo cancelar:</b> desde tu cuenta de PayPal (Configuración → Pagos → Pagos automáticos) o escribiéndonos por <a href="https://wa.me/18329253455">WhatsApp</a> o a <a href="mailto:hola@extraya.com">hola@extraya.com</a>. No se hace ningún cargo más después de cancelar.</p>
+    <p><b>Cómo cancelar:</b> desde tu cuenta de PayPal (Configuración → Pagos → Pagos automáticos) o escribiéndonos por <a href="https://wa.me/18329253455">WhatsApp</a> o a <a href="mailto:hola@extraya.com">hola@extraya.com</a>. No se hace ningún cargo más después de cancelar. Al cancelar, los extras que te queden sin usar, del mes o de paquetes, se pierden y no se reembolsan; tus tickets ya hechos siguen guardados.</p>
     <p>ExtraYa te ayuda a dejar cada extra documentado y aprobado. El pago de ese trabajo depende de tu acuerdo con el GC: el ticket lo facilita, pero no lo garantiza.</p>
     <p><a href="/privacidad">Política de privacidad</a>. ¿Dudas antes de suscribirte? <a href="https://wa.me/18329253455?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Plan%20Fundador">Escríbenos</a>.</p>
   </div>
@@ -101,6 +127,34 @@
 <script src="https://www.paypal.com/sdk/js?client-id=BAAV2XLw7lPP1UoL19tSViPHV1XAYFaaxB0j9OsuVL1zIG-rmj5rEAP6uHGUV2iF3BD4jwF8ptIxgkQqcw&vault=true&intent=subscription&locale=es_US" data-sdk-integration-source="button-factory" onerror="document.getElementById('error').style.display='block'"></script>
 <script>
   var ALTA = 'https://cjmlbjywwzfczgbhyfat.supabase.co/functions/v1/alta';
+  // Lugares de fundador: si no quedan, el pago se reemplaza por la lista de espera.
+  fetch(ALTA + '?lugares=1').then(function (r) { return r.json(); }).then(function (l) {
+    if (typeof l.quedan !== 'number') return;
+    if (l.quedan > 0) { document.getElementById('lugares').textContent = 'Quedan ' + l.quedan + ' de ' + l.total + ' lugares.'; return; }
+    document.getElementById('lugares').textContent = 'Ya no quedan lugares de fundador.';
+    document.getElementById('datos').style.display = 'none';
+    document.getElementById('paypal-button-container-P-7CS69060PA8095925NMSJ2QY').style.display = 'none';
+    document.getElementById('espera').style.display = 'block';
+  }).catch(function () {});
+  function anotar() {
+    var tel = document.getElementById('e-whatsapp').value, d = tel.replace(/\D/g, '');
+    var datos = { accion: 'espera', nombre: val('e-nombre'), empresa: val('e-empresa'), whatsapp: tel, email: val('e-email') };
+    if (datos.nombre.length < 2 || datos.empresa.length < 2 || d.length < 10) { document.getElementById('e-falta').style.display = 'block'; return false; }
+    document.getElementById('e-falta').style.display = 'none';
+    document.getElementById('e-boton').disabled = true;
+    fetch(ALTA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+      .then(function (r) {
+        if (!r.ok) throw new Error();
+        document.getElementById('e-listo').style.display = 'block';
+        document.getElementById('e-boton').style.display = 'none';
+      })
+      .catch(function () {
+        document.getElementById('e-boton').disabled = false;
+        document.getElementById('e-falta').textContent = 'No se pudo anotar. Revisa tus datos o escríbenos a hola@extraya.com.';
+        document.getElementById('e-falta').style.display = 'block';
+      });
+    return false;
+  }
   function val(id) { return document.getElementById(id).value.replace(/\s+/g, ' ').trim(); }
   // "+1 (713) 555-0123" -> "17135550123"; 10 dígitos sin código se toman como EE.UU.
   function telefono() {
