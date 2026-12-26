@@ -40,9 +40,30 @@
   form#datos h2 { font-size: 20px; margin: 0 0 4px; }
   form#datos p.small { margin: 0 0 14px; }
   form#datos label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 4px; }
-  form#datos input { width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 0 0 14px; font-family: inherit; }
-  form#datos input:focus { outline: 2px solid var(--acc); border-color: var(--acc); }
+  form#datos input, form#datos select { width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; margin: 0 0 14px; font-family: inherit; background: #fff; color: var(--ink); }
+  form#datos input:focus, form#datos select:focus { outline: 2px solid var(--acc); border-color: var(--acc); }
+  form#datos .fila { display: flex; gap: 12px; }
+  form#datos .fila > div { flex: 1; min-width: 0; }
+  form#datos .fila > div.zip { flex: 0 0 34%; }
+  form#datos .opc { font-weight: 400; color: var(--mut); }
+  .acepto { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 6px; font-size: 16px; }
+  form#datos .acepto input { width: 22px; height: 22px; margin: 2px 0 0; flex: 0 0 22px; accent-color: var(--acc); }
+  form#datos .acepto label { font-weight: 400; font-size: 16px; margin: 0; }
+  .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--acc); text-decoration: underline; cursor: pointer; }
+  dialog#condiciones { border: 0; border-radius: 14px; padding: 0; width: min(680px, 94vw); max-height: 88vh; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  dialog#condiciones::backdrop { background: rgba(17,24,39,.55); }
+  #condiciones .cuerpo { padding: 24px 22px 8px; overflow-y: auto; max-height: calc(88vh - 76px); font-size: 15px; line-height: 1.55; }
+  #condiciones .cuerpo h2 { font-size: 22px; margin: 0 0 4px; }
+  #condiciones .cuerpo h3 { font-size: 16px; margin: 20px 0 6px; }
+  #condiciones .cuerpo p, #condiciones .cuerpo li { margin: 0 0 8px; }
+  #condiciones .cuerpo ul { padding-left: 20px; margin: 0 0 8px; }
+  #condiciones .cuerpo a { color: var(--acc); }
+  #condiciones .cond-ver { color: var(--mut); font-size: 14px; }
+  #condiciones .pie { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--line); background: #fafafa; }
+  #condiciones .pie button { border: 0; cursor: pointer; font-family: inherit; font-size: 16px; padding: 12px 18px; }
+  #condiciones .pie .sec { background: #fff; border: 1px solid #d1d5db; color: var(--ink); border-radius: 10px; }
   form#datos .ayuda { font-size: 13px; color: var(--mut); margin: -10px 0 14px; }
+  form#datos [aria-invalid="true"] { border-color: #b91c1c; background: #fef2f2; }
   #falta { display: none; color: #b91c1c; font-size: 15px; margin: 0 0 10px; }
   #lugares { font-weight: 700; color: var(--acc-dark); }
   #lugares:empty { display: none; }
@@ -86,16 +107,227 @@
 
   <form id="datos" novalidate onsubmit="return false">
     <h2>Tus datos</h2>
-    <p class="small">Con esto te damos de alta solo al pagar. El WhatsApp es el número desde el que vas a mandar los audios.</p>
-    <label for="nombre">Tu nombre</label>
-    <input id="nombre" name="nombre" autocomplete="name" maxlength="120" required>
+    <p class="small">Con esto te damos de alta solo al pagar. El WhatsApp es el número desde el que vas a mandar los audios. Todos los datos son obligatorios.</p>
+    <div class="fila">
+      <div><label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" autocomplete="given-name" maxlength="80" required></div>
+      <div><label for="apellido">Apellido</label>
+      <input id="apellido" name="apellido" autocomplete="family-name" maxlength="80" required></div>
+    </div>
     <label for="empresa">Nombre de tu empresa</label>
     <input id="empresa" name="empresa" autocomplete="organization" maxlength="160" required>
     <p class="ayuda">Así sale arriba en cada ticket.</p>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required>
+    <p class="ayuda">Aquí te avisamos de cobros y cambios del servicio.</p>
     <label for="whatsapp">Tu WhatsApp, con código de país</label>
     <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 713 555 0123" maxlength="25" required>
-    <p id="falta" role="alert">Completa tu nombre, tu empresa y tu WhatsApp para seguir.</p>
+    <label for="direccion">Dirección de la empresa (calle y número)</label>
+    <input id="direccion" name="direccion" autocomplete="street-address" maxlength="200" placeholder="1234 Main St, Suite 5" required>
+    <label for="ciudad">Ciudad</label>
+    <input id="ciudad" name="ciudad" autocomplete="address-level2" maxlength="100" required>
+    <label for="pais">País</label>
+    <select id="pais" name="pais" autocomplete="country-name" required onchange="cambiarPais()">
+      <option value="Estados Unidos" selected>Estados Unidos</option>
+      <option value="otro">Otro país</option>
+    </select>
+    <div id="otro-pais" hidden>
+      <label for="pais-otro">¿Qué país?</label>
+      <input id="pais-otro" name="pais-otro" autocomplete="country-name" maxlength="60">
+    </div>
+    <div class="fila">
+      <div id="caja-estado"><label for="estado">Estado</label>
+      <select id="estado" name="estado" autocomplete="address-level1" required>
+      <option value="">Elige…</option>
+      <option value="AL">Alabama</option>
+      <option value="AK">Alaska</option>
+      <option value="AZ">Arizona</option>
+      <option value="AR">Arkansas</option>
+      <option value="CA">California</option>
+      <option value="CO">Colorado</option>
+      <option value="CT">Connecticut</option>
+      <option value="DE">Delaware</option>
+      <option value="DC">District of Columbia</option>
+      <option value="FL">Florida</option>
+      <option value="GA">Georgia</option>
+      <option value="HI">Hawaii</option>
+      <option value="ID">Idaho</option>
+      <option value="IL">Illinois</option>
+      <option value="IN">Indiana</option>
+      <option value="IA">Iowa</option>
+      <option value="KS">Kansas</option>
+      <option value="KY">Kentucky</option>
+      <option value="LA">Louisiana</option>
+      <option value="ME">Maine</option>
+      <option value="MD">Maryland</option>
+      <option value="MA">Massachusetts</option>
+      <option value="MI">Michigan</option>
+      <option value="MN">Minnesota</option>
+      <option value="MS">Mississippi</option>
+      <option value="MO">Missouri</option>
+      <option value="MT">Montana</option>
+      <option value="NE">Nebraska</option>
+      <option value="NV">Nevada</option>
+      <option value="NH">New Hampshire</option>
+      <option value="NJ">New Jersey</option>
+      <option value="NM">New Mexico</option>
+      <option value="NY">New York</option>
+      <option value="NC">North Carolina</option>
+      <option value="ND">North Dakota</option>
+      <option value="OH">Ohio</option>
+      <option value="OK">Oklahoma</option>
+      <option value="OR">Oregon</option>
+      <option value="PA">Pennsylvania</option>
+      <option value="PR">Puerto Rico</option>
+      <option value="RI">Rhode Island</option>
+      <option value="SC">South Carolina</option>
+      <option value="SD">South Dakota</option>
+      <option value="TN">Tennessee</option>
+      <option value="TX">Texas</option>
+      <option value="UT">Utah</option>
+      <option value="VT">Vermont</option>
+      <option value="VA">Virginia</option>
+      <option value="WA">Washington</option>
+      <option value="WV">West Virginia</option>
+      <option value="WI">Wisconsin</option>
+      <option value="WY">Wyoming</option>
+      </select>
+      <input id="region" name="region" autocomplete="address-level1" maxlength="80" hidden></div>
+      <div class="zip"><label for="zip" id="zip-etiqueta">ZIP</label>
+      <input id="zip" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" placeholder="77001" required></div>
+    </div>
+    <div class="acepto">
+      <input type="checkbox" id="acepto" name="acepto" required>
+      <label for="acepto">Leí y acepto las condiciones de servicio. <button type="button" class="linkbtn" onclick="verCondiciones()">Ver condiciones</button></label>
+    </div>
+    <p id="falta" role="alert">Completa todos tus datos para seguir.</p>
   </form>
+
+  <dialog id="condiciones" aria-labelledby="cond-titulo">
+    <div class="cuerpo" data-version="2026-12-26">
+<h2 id="cond-titulo">Condiciones de servicio de extraYa</h2>
+<p class="cond-ver">Versión del 26 de diciembre de 2026.</p>
+<p>Estas condiciones son el acuerdo entre tú (y la empresa que registras) y extraYa para usar el Plan Fundador. Al marcar la casilla «Acepto las condiciones» y suscribirte, las aceptas. Si no estás de acuerdo, no te suscribas.</p>
+
+<h3>1. Quiénes somos y para quién es</h3>
+<p>extraYa es un servicio por WhatsApp operado desde Montevideo, Uruguay. Contacto: <a href="mailto:hola@extraya.com">hola@extraya.com</a>. Es un servicio para negocios: al suscribirte declaras que tienes 18 años o más y que actúas en nombre de la empresa que registras, con autoridad para obligarla.</p>
+
+<h3>2. Qué hace extraYa</h3>
+<p>Mandas un audio en español (con fotos o texto si quieres) y extraYa arma un ticket de trabajo extra en inglés, te lo devuelve para que lo revises y, cuando lo apruebas, genera un PDF con fecha y hora. Tú decides a quién mandarlo. Para armar los tickets usamos servicios de inteligencia artificial, que pueden equivocarse.</p>
+
+<h3>3. Tu cuenta</h3>
+<ul>
+<li>Los datos que das al registrarte tienen que ser verdaderos y estar al día. Si cambian, avísanos.</li>
+<li>Tu cuenta es una empresa, ligada al WhatsApp que registras. Puedes sumar hasta 5 capataces, cada uno con su WhatsApp.</li>
+<li>Eres responsable de todo lo que se haga desde los números de tu cuenta, incluidos tus capataces. Si pierdes un teléfono o alguien deja tu empresa, avísanos para sacar ese número.</li>
+</ul>
+
+<h3>4. Plan, tickets y precio</h3>
+<ul>
+<li>El Plan Fundador cuesta US$70 por mes e incluye 15 tickets por mes. El primer mes incluye 5 tickets más de regalo.</li>
+<li>Un ticket es un trabajo extra. Un audio puede tener varias tareas y personas, y sigue siendo un solo ticket.</li>
+<li>Si no usas todos los tickets del plan, hasta 5 pasan al mes siguiente y vencen cuando termina ese mes.</li>
+<li>Puedes comprar paquetes de 5 tickets extra por US$20, con pago único. No vencen mientras tu plan siga activo.</li>
+<li>Los precios son en dólares de EE.UU. Los impuestos que correspondan a tu compra, si los hay, son a tu cargo.</li>
+<li>El precio de fundador vale para los primeros 20 suscriptores.</li>
+</ul>
+
+<h3>5. Cobro</h3>
+<p>El cobro es mensual y automático por PayPal, desde el día en que te suscribes. Al suscribirte autorizas esos cobros hasta que canceles. Si un cobro no se puede hacer, PayPal lo reintenta; si la suscripción queda suspendida o vencida, la cuenta se da de baja en ese momento.</p>
+
+<h3>6. Ajuste anual por inflación</h3>
+<ul>
+<li>Una vez por año, a partir del primer aniversario de tu suscripción, podemos subir el precio mensual del plan y el de los paquetes según la inflación de EE.UU.</li>
+<li>La referencia es el Índice de Precios al Consumidor para Consumidores Urbanos (CPI-U, todos los artículos, promedio de EE.UU., sin ajuste estacional) que publica la Oficina de Estadísticas Laborales de EE.UU. (Bureau of Labor Statistics). Se toma la variación de los últimos 12 meses publicados antes del aviso.</li>
+<li>La suba no supera esa variación y se redondea al dólar entero más cercano. Si el índice baja, el precio queda igual. Si un año no lo aplicamos, no lo acumulamos para el año siguiente.</li>
+<li>Te avisamos por email y por WhatsApp al menos 30 días antes de que rija, con el precio nuevo y la fecha. PayPal también te manda su propio aviso del cambio.</li>
+<li>Si no estás de acuerdo, puedes cancelar antes de esa fecha sin ningún cargo más. Si sigues suscrito después de esa fecha, el precio nuevo se aplica desde tu siguiente cobro.</li>
+</ul>
+
+<h3>7. Correcciones y tickets usados</h3>
+<ul>
+<li>Antes de aprobar un ticket con «OK», lo puedes corregir todas las veces que necesites, gratis.</li>
+<li>Cuando apruebas con «OK», el ticket queda usado y se descuenta. No se puede anular ni devolver.</li>
+<li>Si después del «OK» encuentras un error, se arma un ticket nuevo, que descuenta otro.</li>
+<li>Si crees que un error vino de extraYa y no de lo que dijiste, escríbenos dentro de los 7 días. Lo revisamos y, si nos parece que corresponde, te devolvemos el ticket. Esa decisión es nuestra.</li>
+</ul>
+
+<h3>8. Cancelación</h3>
+<ul>
+<li>Puedes cancelar cuando quieras desde tu cuenta de PayPal o escribiéndonos. No se hace ningún cobro más después de cancelar.</li>
+<li>Si cancelas, tu cuenta sigue activa hasta que termina el mes que ya pagaste. Hasta ese día puedes usar los tickets que te queden, del mes o de paquetes, pero no puedes comprar paquetes nuevos.</li>
+<li>Ese día la cuenta se da de baja y se borran los tickets que no usaste, del plan y de paquetes. No se reembolsan.</li>
+<li>No devolvemos meses ya cobrados ni partes de un mes, salvo que la ley lo exija.</li>
+<li>Los tickets ya hechos y sus PDF se guardan como dice la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</li>
+</ul>
+
+<h3>9. Lo que es tu responsabilidad</h3>
+<ul>
+<li>Revisar cada ticket antes de aprobarlo. Lo que dice el ticket aprobado (horas, personas, materiales, nombres, fechas) es tu declaración, no la nuestra.</li>
+<li>Tener derecho a incluir en tus tickets los datos y fotos de otras personas, como tu GC o tus capataces.</li>
+<li>No usar extraYa para nada ilegal, para engañar a nadie ni para cobrar trabajo que no se hizo.</li>
+<li>No mandar datos sensibles que el servicio no necesita, como números de documento, de seguro social o de tarjetas.</li>
+</ul>
+
+<h3>10. Lo que extraYa no hace</h3>
+<ul>
+<li>extraYa no es un estudio de abogados ni de contadores, y nada de lo que hace es consejo legal, contable ni de seguros.</li>
+<li>extraYa no es parte de tu contrato con el GC. Te ayuda a dejar cada extra documentado, pero no garantiza que el GC lo apruebe, que te lo pague ni que el ticket sirva como prueba en un reclamo. Eso depende de tu contrato y de la ley que aplique.</li>
+<li>Una aprobación por WhatsApp, una captura o una firma en foto puede no valer como firma en todos los casos ni en todos los estados.</li>
+<li>No guardamos tus tickets como único respaldo: te recomendamos guardar tus propias copias de los PDF.</li>
+</ul>
+
+<h3>11. Disponibilidad del servicio</h3>
+<p>extraYa depende de WhatsApp, Meta, PayPal y otros proveedores que no controlamos. Puede haber cortes, demoras o cambios, incluido que WhatsApp limite o cierre nuestro número. Hacemos lo posible para que funcione, pero no garantizamos que esté siempre disponible, que no tenga errores ni que un ticket salga en un tiempo determinado.</p>
+
+<h3>12. Sin garantías</h3>
+<p><b>EXTRAYA SE OFRECE «TAL CUAL» Y «SEGÚN DISPONIBILIDAD». EN LA MEDIDA EN QUE LA LEY LO PERMITE, NO DAMOS NINGUNA GARANTÍA, EXPRESA NI IMPLÍCITA, INCLUIDAS LAS DE COMERCIABILIDAD, IDONEIDAD PARA UN FIN DETERMINADO, EXACTITUD Y NO INFRACCIÓN.</b></p>
+
+<h3>13. Límite de responsabilidad</h3>
+<p><b>EN LA MEDIDA EN QUE LA LEY LO PERMITE:</b></p>
+<ul>
+<li><b>extraYa, su titular y sus proveedores no responden por daños indirectos, especiales, incidentales, consecuentes ni punitivos, ni por ganancias perdidas, trabajos o extras que no te paguen, multas, retrasos de obra, pérdida de datos o de clientes, aunque se les haya avisado que podían ocurrir.</b></li>
+<li><b>La responsabilidad total de extraYa por cualquier reclamo relacionado con el servicio no supera lo que le pagaste en los 3 meses anteriores al hecho que lo origina.</b></li>
+<li>Estos límites se aplican sea cual sea el fundamento del reclamo (contrato, responsabilidad civil u otro) y son parte del precio: sin ellos, el servicio costaría más.</li>
+</ul>
+
+<h3>14. Indemnidad</h3>
+<p>Si alguien reclama a extraYa por algo que tú, tu empresa o tus capataces hicieron con el servicio (por ejemplo, por el contenido de un ticket o por usar datos de otra persona sin derecho), tú te haces cargo de ese reclamo y de sus costos razonables, incluidos los de abogados.</p>
+
+<h3>15. Suspensión o fin del servicio</h3>
+<ul>
+<li>Podemos suspender o cerrar tu cuenta si no se paga, si incumples estas condiciones o si se usa para algo ilegal o abusivo. En esos casos no hay reembolso.</li>
+<li>Si dejamos de ofrecer extraYa para todos, te avisamos al menos 30 días antes, no te cobramos más y te devolvemos los paquetes que hayas pagado y no hayas usado.</li>
+</ul>
+
+<h3>16. Privacidad y avisos</h3>
+<p>Tratamos tus datos como dice la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>. Aceptas recibir por WhatsApp y por email los avisos del servicio (cobros, cambios de precio, cambios en estas condiciones).</p>
+
+<h3>17. Cambios en estas condiciones</h3>
+<p>Podemos cambiar estas condiciones. Si el cambio te perjudica, te avisamos por email y por WhatsApp al menos 30 días antes. Si no estás de acuerdo, puedes cancelar antes de que rija sin ningún cargo más. Si sigues usando el servicio después de esa fecha, aceptas las condiciones nuevas.</p>
+
+<h3>18. Ley aplicable y reclamos</h3>
+<ul>
+<li>Estas condiciones se rigen por las leyes de la República Oriental del Uruguay. Cualquier conflicto se resuelve ante los tribunales de la ciudad de Montevideo, salvo que una ley que no se pueda renunciar diga otra cosa.</li>
+<li>Antes de reclamar, escríbenos a hola@extraya.com y danos 30 días para buscar una solución.</li>
+<li>Los reclamos se hacen de forma individual. No puedes reclamar como parte de una acción colectiva o de clase contra extraYa, en la medida en que la ley lo permite.</li>
+<li>Cualquier reclamo tiene que iniciarse dentro de 1 año desde el hecho que lo origina; después de ese plazo ya no se puede presentar, salvo que la ley fije otro plazo que no se pueda acortar.</li>
+</ul>
+
+<h3>19. Otras cláusulas</h3>
+<ul>
+<li>Estas condiciones, junto con la política de privacidad, son todo el acuerdo entre tú y extraYa sobre el servicio.</li>
+<li>Si una cláusula no vale, el resto sigue vigente.</li>
+<li>No puedes ceder tu cuenta sin nuestro permiso. Nosotros podemos ceder este acuerdo si extraYa se vende o pasa a otra empresa, y te avisamos.</li>
+<li>Que no hagamos valer una cláusula una vez no significa que renunciemos a ella.</li>
+<li>Estas condiciones están en español. Si te damos una traducción, en caso de diferencias vale la versión en español.</li>
+</ul>
+    </div>
+    <div class="pie">
+      <button type="button" class="sec" onclick="document.getElementById('condiciones').close()">Cerrar</button>
+      <button type="button" class="btn" onclick="aceptarCondiciones()">Acepto</button>
+    </div>
+  </dialog>
 
   <form id="espera" novalidate onsubmit="return anotar()">
     <h2>Ya no quedan lugares de fundador</h2>
@@ -120,7 +352,7 @@
   <div class="note">
     <p><b>Cómo cancelar:</b> desde tu cuenta de PayPal (Configuración → Pagos → Pagos automáticos) o escribiéndonos por <a href="https://wa.me/18329253455">WhatsApp</a> o a <a href="mailto:hola@extraya.com">hola@extraya.com</a>. No se hace ningún cargo más después de cancelar. Si cancelas, los extras que te queden, del mes o de paquetes, los puedes usar hasta que termine el mes que ya pagaste. Ese día se borran los que no usaste y no se reembolsan; tus tickets ya hechos siguen guardados.</p>
     <p>ExtraYa te ayuda a dejar cada extra documentado y aprobado. El pago de ese trabajo depende de tu acuerdo con el GC: el ticket lo facilita, pero no lo garantiza.</p>
-    <p><a href="/privacidad">Política de privacidad</a>. ¿Dudas antes de suscribirte? <a href="https://wa.me/18329253455?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Plan%20Fundador">Escríbenos</a>.</p>
+    <p><a href="/privacidad">Política de privacidad</a> · <button type="button" class="linkbtn" onclick="verCondiciones()">Condiciones de servicio</button>. ¿Dudas antes de suscribirte? <a href="https://wa.me/18329253455?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Plan%20Fundador">Escríbenos</a>.</p>
   </div>
 </main>
 
@@ -163,19 +395,90 @@
     if (t.charAt(0) !== '+' && t.indexOf('00') !== 0 && d.length === 10) d = '1' + d;
     return d.length >= 10 && d.length <= 15 ? d : '';
   }
-  function datosOk() { return val('nombre').length >= 2 && val('empresa').length >= 2 && !!telefono(); }
+  var CONDICIONES = '2026-12-26';
+  var REGISTRO = null; // id que devuelve la base al guardar los datos y la aceptación
+  function esEEUU() { return document.getElementById('pais').value === 'Estados Unidos'; }
+  function cambiarPais() {
+    var us = esEEUU();
+    document.getElementById('otro-pais').hidden = us;
+    document.getElementById('estado').hidden = us ? false : true;
+    document.getElementById('region').hidden = us;
+    document.querySelector('#caja-estado label').textContent = us ? 'Estado' : 'Estado o provincia';
+    document.querySelector('#caja-estado label').htmlFor = us ? 'estado' : 'region';
+    document.getElementById('zip-etiqueta').textContent = us ? 'ZIP' : 'Código postal';
+    document.getElementById('zip').placeholder = us ? '77001' : '';
+    document.getElementById('zip').inputMode = us ? 'numeric' : 'text';
+  }
+  function verCondiciones() {
+    var d = document.getElementById('condiciones');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    d.querySelector('.cuerpo').scrollTop = 0;
+  }
+  function aceptarCondiciones() {
+    document.getElementById('acepto').checked = true;
+    var d = document.getElementById('condiciones');
+    if (d.close) d.close(); else d.removeAttribute('open');
+  }
+  function datos() {
+    var us = esEEUU();
+    return {
+      nombre: val('nombre'), apellido: val('apellido'), empresa: val('empresa'), email: val('email'),
+      whatsapp: '+' + telefono(), direccion: val('direccion'), ciudad: val('ciudad'),
+      region: us ? val('estado') : val('region'), codigo_postal: val('zip'),
+      pais: us ? 'Estados Unidos' : val('pais-otro'),
+      acepto: document.getElementById('acepto').checked, condiciones_version: CONDICIONES
+    };
+  }
+  // Devuelve la lista de campos que faltan o están mal (vacía si está todo bien).
+  function faltan() {
+    var d = datos(), f = [];
+    if (d.nombre.length < 2) f.push('nombre');
+    if (d.apellido.length < 2) f.push('apellido');
+    if (d.empresa.length < 2) f.push('empresa');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) f.push('email');
+    if (!telefono()) f.push('whatsapp');
+    if (d.direccion.length < 5) f.push('direccion');
+    if (d.ciudad.length < 2) f.push('ciudad');
+    if (d.pais.length < 2) f.push('pais-otro');
+    if (esEEUU() ? !d.region : d.region.length < 2) f.push(esEEUU() ? 'estado' : 'region');
+    if (esEEUU() ? !/^\d{5}(-?\d{4})?$/.test(d.codigo_postal) : d.codigo_postal.length < 3) f.push('zip');
+    if (!d.acepto) f.push('acepto');
+    return f;
+  }
+  function marcar(f) {
+    ['nombre','apellido','empresa','email','whatsapp','direccion','ciudad','pais-otro','estado','region','zip','acepto'].forEach(function (id) {
+      var e = document.getElementById(id); if (e) e.setAttribute('aria-invalid', f.indexOf(id) >= 0 ? 'true' : 'false');
+    });
+    var m = document.getElementById('falta');
+    m.textContent = f.length === 1 && f[0] === 'acepto' ? 'Para seguir, marca la casilla de las condiciones.' :
+      f.indexOf('acepto') >= 0 ? 'Completa todos tus datos y marca la casilla de las condiciones para seguir.' : 'Revisa los datos marcados para seguir.';
+    m.style.display = f.length ? 'block' : 'none';
+  }
+  function datosOk() { var f = faltan(); marcar(f); return f.length === 0; }
+  // Guarda los datos y la aceptación de las condiciones antes de abrir PayPal.
+  function guardarRegistro() {
+    return fetch(ALTA, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ accion: 'registro' }, datos())) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(); REGISTRO = j.registro_id; return j; }); });
+  }
   if (window.paypal) {
     paypal.Buttons({
       style: { shape: 'pill', color: 'gold', layout: 'vertical', label: 'subscribe' },
       onClick: function (data, actions) {
-        if (datosOk()) { document.getElementById('falta').style.display = 'none'; return actions.resolve(); }
-        document.getElementById('falta').style.display = 'block';
+        if (datosOk()) return actions.resolve();
         document.getElementById('datos').scrollIntoView({ behavior: 'smooth' });
         return actions.reject();
       },
       createSubscription: function (data, actions) {
         // El WhatsApp viaja dentro de la suscripción, así el alta funciona aunque se cierre esta página.
-        return actions.subscription.create({ plan_id: 'P-7CS69060PA8095925NMSJ2QY', custom_id: telefono() });
+        // Antes se guardan los datos y la aceptación de las condiciones; si no se pueden guardar, no se cobra.
+        return guardarRegistro().then(function () {
+          return actions.subscription.create({ plan_id: 'P-7CS69060PA8095925NMSJ2QY', custom_id: telefono() });
+        }).catch(function (e) {
+          var m = document.getElementById('falta');
+          m.textContent = 'No pudimos guardar tus datos. Prueba de nuevo o escríbenos a hola@extraya.com.';
+          m.style.display = 'block';
+          throw e;
+        });
       },
       onApprove: function (data) {
         var id = data.subscriptionID || '';
@@ -184,7 +487,7 @@
         document.getElementById('tel-listo').textContent = '+' + tel;
         fetch(ALTA, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ accion: 'alta', subscription_id: id, nombre: val('nombre'), empresa: val('empresa'), whatsapp: '+' + tel })
+          body: JSON.stringify({ accion: 'alta', subscription_id: id, registro_id: REGISTRO, nombre: val('nombre') + ' ' + val('apellido'), empresa: val('empresa'), whatsapp: '+' + tel })
         }).catch(function () {});
         document.getElementById('datos').style.display = 'none';
         document.getElementById('paypal-button-container-P-7CS69060PA8095925NMSJ2QY').style.display = 'none';
